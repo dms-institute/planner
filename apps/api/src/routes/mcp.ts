@@ -7,6 +7,7 @@ import {
   CreateProjectInputSchema,
   CreateNoteInputSchema,
   CreateReminderInputSchema,
+  isFuturePlan,
   isOpenTaskStatus,
   UpdateTaskInputSchema,
   WorkTimesheetViewSchema,
@@ -68,6 +69,34 @@ mcpRoute.post("/call", async (c) => {
         .all()
         .filter((p) => !p.archived);
       return c.json({ result: rows });
+    }
+    case "list_future_plans": {
+      const plans = db
+        .select()
+        .from(projects)
+        .where(eq(projects.userId, user.id))
+        .all()
+        .filter(isFuturePlan);
+      const ids = new Set(plans.map((p) => p.id));
+      const openTasks = db
+        .select()
+        .from(tasks)
+        .where(eq(tasks.userId, user.id))
+        .all()
+        .filter(
+          (t) =>
+            t.projectId != null &&
+            ids.has(t.projectId) &&
+            !t.archived &&
+            t.deletedAt == null &&
+            isOpenTaskStatus(t.status),
+        );
+      return c.json({
+        result: plans.map((p) => ({
+          ...p,
+          tasks: openTasks.filter((t) => t.projectId === p.id),
+        })),
+      });
     }
     case "get_project": {
       const row = db

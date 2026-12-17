@@ -130,6 +130,12 @@ export function buildMoreMenuItems(): MoreMenuItem[] {
       moduleId: "projects",
     },
     {
+      to: "/future-plans",
+      label: "Future Plans",
+      icon: <IconProjects />,
+      moduleId: "projects",
+    },
+    {
       to: "/goals",
       label: "Goals",
       icon: <IconGoals />,

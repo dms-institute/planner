@@ -9,6 +9,7 @@ export const DEFAULT_NAV_ORDER = [
   "aac",
   "projects",
   "goals",
+  "futurePlans",
   "reminders",
   "tasks",
   "kanban",

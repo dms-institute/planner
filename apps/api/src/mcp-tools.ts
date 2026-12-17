@@ -81,6 +81,14 @@ export const MCP_TOOLS: McpToolDef[] = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
+    name: "list_future_plans",
+    description:
+      "List Future Plans: long-term goals with no date (planned, undated projects) with their open tasks. " +
+      'To add one, call create_project with status "planned" and no startDate/targetDate.',
+    inputSchema: emptyObject,
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
     name: "get_project",
     description: "Fetch one project by id from DMS Planner.",
     inputSchema: {
@@ -102,6 +110,11 @@ export const MCP_TOOLS: McpToolDef[] = [
         description: { type: "string", nullable: true },
         priority: { type: "integer", minimum: 1, maximum: 5 },
         targetDate: { type: "string", description: "ISO datetime" },
+        status: {
+          type: "string",
+          enum: ["planned", "active", "paused", "completed", "cancelled", "archived"],
+          description: 'Use "planned" with no dates for an undated Future Plan',
+        },
       },
       required: ["name"],
       additionalProperties: true,

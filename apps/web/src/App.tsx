@@ -79,6 +79,7 @@ const GanttPage = lazy(() => import("./pages/GanttPage"));
 const TimeTrackingPage = lazy(() => import("./pages/TimeTrackingPage"));
 const WorkPage = lazy(() => import("./pages/WorkPage"));
 const GoalsPage = lazy(() => import("./pages/GoalsPage"));
+const FuturePlansPage = lazy(() => import("./pages/FuturePlansPage"));
 const RemindersPage = lazy(() => import("./pages/RemindersPage"));
 const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage"));
 const CollaborationPage = lazy(() => import("./pages/CollaborationPage"));
@@ -445,6 +446,12 @@ function AuthenticatedApp({
                   enabled: projectsOn,
                 },
                 {
+                  id: "futurePlans",
+                  to: "/future-plans",
+                  label: "Future Plans",
+                  enabled: projectsOn,
+                },
+                {
                   id: "goals",
                   to: "/goals",
                   label: "Goals",
@@ -718,6 +725,16 @@ function AuthenticatedApp({
               element={
                 timeOn ? (
                   <TimeTrackingPage />
+                ) : (
+                  <Navigate to={homePath} replace />
+                )
+              }
+            />
+            <Route
+              path="/future-plans"
+              element={
+                projectsOn ? (
+                  <FuturePlansPage />
                 ) : (
                   <Navigate to={homePath} replace />
                 )

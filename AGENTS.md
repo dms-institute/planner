@@ -4,6 +4,8 @@ Five pillars: **Projects · Tasks · Calendar · Planner · Notes**. Work Mode (
 
 Notes have three kinds (`contentFormat`): `markdown` pages, `excalidraw` boards, and `canvas` pages (OneNote-style freeform page; JSON doc in `packages/shared/src/canvas.ts`, editor in `apps/web/src/components/canvas/`). Locked canvas pages store an AES-GCM envelope (`canvas-locked`), so the server can't search them. `notes.page_level` (0–2) gives OneNote-style subpages; manual page order uses `sortOrder` steps of 10. Markdown pages embed drawings with the ✏️ Drawing button or `/draw`.
 
+Future Plans (`/future-plans`, shown with the `projects` module): long-term goals with no date — `planned` projects with no `startDate`/`targetDate` (`isFuturePlan` in `packages/shared/src/models.ts`). MCP: `list_future_plans`; add one with `create_project` + `status: "planned"`.
+
 Learn (`/learn`, module `learn`, default on): folders of kind `learn` form the tree (default level names by depth in `packages/shared/src/learn.ts`, overridable via `folders.meta` JSON which also holds `pdfFileId`, `lastPage`, pinned `page`, `status`). Canvases are `canvas` notes filed in learn folders and are filtered out of NotesPage. PDFs: `/api/files` streams to `<db dir>/files/<user>/` (cloud) or IndexedDB `dms-planner-files` (Local); viewer is pdf.js in `apps/web/src/components/learn/PdfViewer.tsx`.
 
 Notes Markdown preview renders TeX (`$x$` inline, `$$…$$` or `\[…\]` display) via KaTeX. `$10 and $20` is not treated as math.

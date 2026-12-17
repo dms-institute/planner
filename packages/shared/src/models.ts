@@ -46,6 +46,20 @@ export const ProjectStatusSchema = z.enum([
 ]);
 export type ProjectStatus = z.infer<typeof ProjectStatusSchema>;
 
+/**
+ * Future Plans: long-term goals with no date yet — a `planned`, unarchived
+ * project with neither `startDate` nor `targetDate`. Giving it a date or
+ * starting it (status `active`) moves it out of Future Plans.
+ */
+export function isFuturePlan(p: {
+  status: string;
+  archived?: boolean | null;
+  startDate?: string | null;
+  targetDate?: string | null;
+}): boolean {
+  return p.status === "planned" && !p.archived && !p.startDate && !p.targetDate;
+}
+
 export const CalendarProviderKindSchema = z.enum([
   "local",
   "google",
