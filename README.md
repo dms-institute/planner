@@ -2,6 +2,8 @@
 
 Projects, Tasks, Calendar, Planner, and Notes. Web target: [planner.dmsinstitute.org](https://planner.dmsinstitute.org).
 
+New contributors: see [START_HERE.md](START_HERE.md).
+
 Standalone product — no Franklin coupling. Agents integrate via REST / MCP only.
 
 ## Name & product shape
