@@ -141,6 +141,15 @@ export function IconGantt(props: IconProps) {
   );
 }
 
+export function IconRoadmap(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 4v16" />
+      <path d="M8 4h5v7H8zM8 14h5v6H8zM16 7h4v10h-4z" />
+    </Svg>
+  );
+}
+
 export function IconTime(props: IconProps) {
   return (
     <Svg {...props}>

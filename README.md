@@ -72,7 +72,7 @@ Then **Sign in** from `/login`. Local and cloud are separate copies.
 
 ### Modules
 
-Settings → Modules toggles Projects, Notes, and optional modules (Kanban, Gantt, Knowledge Graph, Flashcards, …). Disabled modules leave the nav and are lazy-loaded only when enabled.
+Settings → Modules toggles Projects, Notes, and optional modules (Kanban, Gantt, Roadmap, Knowledge Graph, Flashcards, …). Disabled modules leave the nav and are lazy-loaded only when enabled.
 
 Flashcards (optional): create Q&A or cloze cards from Notes (`Card` / `/card`), review with spaced repetition, and pronounce via browser Web Speech (optional `GOOGLE_TTS_API_KEY` for Cloud TTS).
 

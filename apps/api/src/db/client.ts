@@ -95,6 +95,27 @@ export function migrate() {
       updated_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS roadmaps (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      version INTEGER NOT NULL DEFAULT 1,
+      data TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'app',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS roadmap_versions (
+      id TEXT PRIMARY KEY,
+      roadmap_id TEXT NOT NULL REFERENCES roadmaps(id) ON DELETE CASCADE,
+      version INTEGER NOT NULL,
+      data TEXT NOT NULL,
+      source TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS projects (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -368,6 +389,8 @@ export function migrate() {
     CREATE INDEX IF NOT EXISTS idx_folders_user ON folders(user_id);
     CREATE INDEX IF NOT EXISTS idx_projects_user ON projects(user_id);
     CREATE INDEX IF NOT EXISTS idx_goals_user ON goals(user_id);
+    CREATE INDEX IF NOT EXISTS idx_roadmaps_user ON roadmaps(user_id);
+    CREATE INDEX IF NOT EXISTS idx_roadmap_versions_roadmap ON roadmap_versions(roadmap_id, version);
     CREATE INDEX IF NOT EXISTS idx_contexts_user ON contexts(user_id);
     CREATE INDEX IF NOT EXISTS idx_time_entries_user ON time_entries(user_id);
     CREATE INDEX IF NOT EXISTS idx_time_entries_task ON time_entries(task_id);

@@ -35,6 +35,12 @@ import type {
   PlanningBlock,
   Project,
   Reminder,
+  RoadmapDetail,
+  RoadmapDoc,
+  RoadmapSummary,
+  RoadmapTask,
+  RoadmapVersion,
+  SaveRoadmapInput,
   ReviewFlashcardInput,
   ScheduleSuggestion,
   SchedulingPrefs,
@@ -56,6 +62,7 @@ import type {
   UpdateNoteSectionInput,
   UpdatePlanningBlockInput,
   UpdateProjectInput,
+  UpdateRoadmapInput,
   TaskDependency,
   UpdateTaskInput,
   UpdateUserSettingsInput,
@@ -107,6 +114,18 @@ export const CSRF_HEADERS = { "X-DMS-CSRF": "1" } as const;
 /** Fired when the server says the session is gone, so the app can show sign-in. */
 export const AUTH_EXPIRED_EVENT = "dms-auth-expired";
 
+/** A failed request, with its HTTP status and the rest of the response. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly body: Record<string, unknown> = {},
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (isLocalMode() && !usesCloudAuth(path)) {
     await ensureLocalSeeded();
@@ -123,7 +142,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     try {
       return (await handleLocal(method, url.pathname, url.searchParams, body)) as T;
     } catch (err) {
-      if (err instanceof LocalHttpError) throw new Error(err.message);
+      if (err instanceof LocalHttpError) throw new ApiError(err.message, err.status, err.body);
       throw err;
     }
   }
@@ -138,7 +157,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error(err.error ?? res.statusText);
+    throw new ApiError(err.error ?? res.statusText, res.status, err);
   }
   return res.json() as Promise<T>;
 }
@@ -632,6 +651,31 @@ export const api = {
       }),
     remove: (id: string) =>
       request<{ ok: boolean }>(`/api/goals/${id}`, { method: "DELETE" }),
+  },
+
+  roadmaps: {
+    list: (params?: { deleted?: boolean }) =>
+      request<RoadmapSummary[]>(`/api/roadmaps${params?.deleted ? "?deleted=1" : ""}`),
+    get: (id: string) => request<RoadmapDetail>(`/api/roadmaps/${id}`),
+    create: (body: { name: string; doc?: RoadmapDoc }) =>
+      request<RoadmapDetail>("/api/roadmaps", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    /** Fails with status 409 and { version, doc } when the roadmap changed since `base`. */
+    save: (id: string, body: SaveRoadmapInput) =>
+      request<{ version: number; updatedAt: string; tasks: RoadmapTask[] }>(
+        `/api/roadmaps/${id}`,
+        { method: "PUT", body: JSON.stringify(body) },
+      ),
+    update: (id: string, body: UpdateRoadmapInput) =>
+      request<RoadmapSummary>(`/api/roadmaps/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      }),
+    versions: (id: string) => request<RoadmapVersion[]>(`/api/roadmaps/${id}/versions`),
+    version: (id: string, versionId: string) =>
+      request<{ doc: RoadmapDoc }>(`/api/roadmaps/${id}/versions/${versionId}`),
   },
 
   contexts: {

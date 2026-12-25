@@ -1,9 +1,11 @@
 export class LocalHttpError extends Error {
   status: number;
-  constructor(message: string, status = 400) {
+  body: Record<string, unknown>;
+  constructor(message: string, status = 400, body: Record<string, unknown> = {}) {
     super(message);
     this.name = "LocalHttpError";
     this.status = status;
+    this.body = body;
   }
 }
 

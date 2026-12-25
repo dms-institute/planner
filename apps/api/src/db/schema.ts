@@ -119,6 +119,35 @@ export const goals = sqliteTable("goals", {
   updatedAt: text("updated_at").notNull(),
 });
 
+export const roadmaps = sqliteTable("roadmaps", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  /** Goes up by one with every save; saves must name the version they started from. */
+  version: integer("version").notNull().default(1),
+  /** RoadmapDoc as JSON. */
+  data: text("data").notNull(),
+  /** What made the live version: "app" or "agent". */
+  source: text("source").notNull().default("app"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+  deletedAt: text("deleted_at"),
+});
+
+export const roadmapVersions = sqliteTable("roadmap_versions", {
+  id: text("id").primaryKey(),
+  roadmapId: text("roadmap_id")
+    .notNull()
+    .references(() => roadmaps.id, { onDelete: "cascade" }),
+  version: integer("version").notNull(),
+  data: text("data").notNull(),
+  source: text("source").notNull(),
+  /** When this version was last saved. */
+  createdAt: text("created_at").notNull(),
+});
+
 export const projects = sqliteTable("projects", {
   id: text("id").primaryKey(),
   userId: text("user_id")

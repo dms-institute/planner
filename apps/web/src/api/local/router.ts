@@ -27,6 +27,7 @@ import {
   type TaskRow,
 } from "./helpers";
 import { defaultSettings, inboxFolder, planningCalendar, saveSettings } from "./seed";
+import { handleRoadmaps } from "./roadmaps";
 import * as work from "./work";
 
 type Body = Record<string, unknown>;
@@ -899,6 +900,11 @@ export async function handleLocal(
       await deleteRow("goals", p.id);
       return { ok: true };
     }
+  }
+
+  if (pathname === "/api/roadmaps" || pathname.startsWith("/api/roadmaps/")) {
+    const parts = pathname.split("/").slice(3).map(decodeURIComponent);
+    return handleRoadmaps(m, parts, search, b);
   }
 
   if (m === "GET" && pathname === "/api/notebooks") {

@@ -85,6 +85,7 @@ export const queryKeys = {
   events: (params?: EventListParams) => ["events", params ?? {}] as const,
   planningBlocks: (params?: PlanningBlockListParams) =>
     ["planningBlocks", params ?? {}] as const,
+  roadmaps: ["roadmaps"] as const,
   settings: ["settings"] as const,
 };
 
