@@ -15,6 +15,7 @@ export const TOGGLEABLE_CORE_MODULES = ["projects", "notes", "learn"] as const;
 export const OPTIONAL_MODULES = [
   "kanban",
   "gantt",
+  "roadmap",
   "time",
   "goals",
   "areas",
@@ -49,6 +50,7 @@ export const DEFAULT_ENABLED_MODULES: EnabledModules = {
   learn: true,
   kanban: false,
   gantt: false,
+  roadmap: false,
   time: false,
   goals: false,
   areas: false,
@@ -113,6 +115,12 @@ export const MODULE_META: Record<
   gantt: {
     label: "Gantt / Timeline",
     description: "Long-range project schedules",
+    optional: true,
+  },
+  roadmap: {
+    label: "Roadmap",
+    description:
+      "Months or years at a glance: time runs down, parallel projects are columns, and blocks can be Planner tasks",
     optional: true,
   },
   time: {

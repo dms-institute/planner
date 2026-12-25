@@ -1,5 +1,5 @@
 const DB_NAME = "dms-planner-local";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export const STORES = [
   "meta",
@@ -19,6 +19,8 @@ export const STORES = [
   "reminders",
   "goals",
   "contexts",
+  "roadmaps",
+  "roadmapVersions",
   "timeEntries",
   "taskDependencies",
   "workGoals",
@@ -48,7 +50,15 @@ function openDb(): Promise<IDBDatabase> {
         }
       }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      // Another tab has a newer version of the app: let it upgrade.
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      resolve(db);
+    };
   });
   return dbPromise;
 }

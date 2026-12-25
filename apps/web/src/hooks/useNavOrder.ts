@@ -14,6 +14,7 @@ export const DEFAULT_NAV_ORDER = [
   "tasks",
   "kanban",
   "gantt",
+  "roadmap",
   "time",
   "calendar",
   "planner",

@@ -7,8 +7,13 @@ import {
   CreateProjectInputSchema,
   CreateNoteInputSchema,
   CreateReminderInputSchema,
+  CreateRoadmapInputSchema,
+  EditRoadmapInputSchema,
+  describeRoadmap,
+  editRoadmap,
   isFuturePlan,
   isOpenTaskStatus,
+  publicRoadmap,
   UpdateTaskInputSchema,
   WorkTimesheetViewSchema,
 } from "@dms/shared";
@@ -28,6 +33,14 @@ import { removeLeftoverScheduledBlocks } from "../lib/remove-planning-block.js";
 import { kickReminderScheduler } from "../services/reminder-scheduler.js";
 import { rebuildLinks } from "../services/note-links.js";
 import { ensureDefaultNotebook } from "../services/notebooks.js";
+import {
+  RoadmapError,
+  createRoadmap,
+  getRoadmap,
+  listRoadmaps,
+  newBlockId,
+  saveRoadmap,
+} from "../services/roadmaps.js";
 import { MCP_TOOLS, SERVER_INSTRUCTIONS } from "../mcp-tools.js";
 import {
   getTimesheet,
@@ -666,7 +679,70 @@ mcpRoute.post("/call", async (c) => {
       const end = args.end ? String(args.end) : undefined;
       return c.json({ result: getTimesheet(user.id, view, start, end) });
     }
+    case "list_roadmaps": {
+      return c.json({ result: listRoadmaps(user.id) });
+    }
+    case "get_roadmap":
+    case "create_roadmap":
+    case "edit_roadmap": {
+      try {
+        return c.json({ result: roadmapTool(user.id, body.tool, args) });
+      } catch (err) {
+        const status = err instanceof RoadmapError ? err.status : 400;
+        return c.json(
+          { error: err instanceof Error ? err.message : "Could not do that" },
+          status,
+        );
+      }
+    }
     default:
       return c.json({ error: `Unknown tool: ${body.tool}` }, 400);
   }
 });
+
+function roadmapTool(
+  userId: string,
+  tool: "get_roadmap" | "create_roadmap" | "edit_roadmap",
+  args: Record<string, unknown>,
+) {
+  const describe = (r: ReturnType<typeof getRoadmap>, publicOnly = false) => ({
+    id: r.id,
+    name: r.name,
+    version: r.version,
+    updatedAt: r.updatedAt,
+    ...(publicOnly
+      ? describeRoadmap(publicRoadmap(r.doc, r.tasks))
+      : describeRoadmap(r.doc, r.tasks)),
+  });
+  if (tool === "create_roadmap") {
+    const parsed = CreateRoadmapInputSchema.pick({ name: true }).safeParse(args);
+    if (!parsed.success) throw new RoadmapError("name is required", 400);
+    return describe(createRoadmap(userId, parsed.data.name, undefined, "agent"));
+  }
+  const live = getRoadmap(userId, String(args.id ?? ""));
+  if (tool === "get_roadmap") return describe(live, args.publicOnly === true);
+
+  const edit = EditRoadmapInputSchema.safeParse(args);
+  if (!edit.success) {
+    const issue = edit.error.issues[0];
+    throw new RoadmapError(`${issue?.path.join(".")}: ${issue?.message}`, 400);
+  }
+  if (typeof args.version === "number" && args.version !== live.version) {
+    throw new RoadmapError(
+      `The roadmap is now at version ${live.version}. Read it again before editing.`,
+      400,
+    );
+  }
+  const doc = editRoadmap(live.doc, edit.data, newBlockId);
+  const saved = saveRoadmap(userId, live.id, live.version, doc, [], "agent");
+  const before = new Set(live.doc.blocks.map((b) => b.id));
+  return {
+    id: live.id,
+    version: saved.version,
+    addedBlocks: doc.blocks
+      .filter((b) => !before.has(b.id))
+      .map((b) => ({ id: b.id, text: b.text })),
+    columns: doc.columns.map(({ id: columnId, title }) => ({ id: columnId, title })),
+    stages: doc.stages,
+  };
+}

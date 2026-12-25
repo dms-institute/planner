@@ -8,6 +8,8 @@ Future Plans (`/future-plans`, shown with the `projects` module): long-term goal
 
 Learn (`/learn`, module `learn`, default on): folders of kind `learn` form the tree (default level names by depth in `packages/shared/src/learn.ts`, overridable via `folders.meta` JSON which also holds `pdfFileId`, `lastPage`, pinned `page`, `status`). Canvases are `canvas` notes filed in learn folders and are filtered out of NotesPage. PDFs: `/api/files` streams to `<db dir>/files/<user>/` (cloud) or IndexedDB `dms-planner-files` (Local); viewer is pdf.js in `apps/web/src/components/learn/PdfViewer.tsx`.
 
+Roadmap (`/roadmap`, module `roadmap`, default off): one JSON document per roadmap (columns, stages, blocks; types, merge, import and `publicRoadmap` in `packages/shared/src/roadmap.ts`). Times are whole hours since 1970 as wall-clock time, `end` exclusive. Saves send the version they started from; a 409 is merged in the browser (`apps/web/src/components/roadmap/store.ts`). The timeline is one canvas (`timeline.ts`), with colors from `--rm-*` in `styles/roadmap.css`. A block with `taskId` shares the task's status and dates. "Public view" is only a preview: nothing is published.
+
 Notes Markdown preview renders TeX (`$x$` inline, `$$…$$` or `\[…\]` display) via KaTeX. `$10 and $20` is not treated as math.
 
 ## Commands

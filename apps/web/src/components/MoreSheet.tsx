@@ -14,6 +14,7 @@ import {
   IconKnowledge,
   IconProjects,
   IconReminders,
+  IconRoadmap,
   IconSettings,
   IconTime,
   IconWords,
@@ -158,6 +159,12 @@ export function buildMoreMenuItems(): MoreMenuItem[] {
       label: "Gantt",
       icon: <IconGantt />,
       moduleId: "gantt",
+    },
+    {
+      to: "/roadmap",
+      label: "Roadmap",
+      icon: <IconRoadmap />,
+      moduleId: "roadmap",
     },
     {
       to: "/work",

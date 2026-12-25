@@ -76,6 +76,7 @@ const FlashcardsPage = lazy(() => import("./pages/FlashcardsPage"));
 const AacPage = lazy(() => import("./pages/AacPage"));
 const KanbanPage = lazy(() => import("./pages/KanbanPage"));
 const GanttPage = lazy(() => import("./pages/GanttPage"));
+const RoadmapPage = lazy(() => import("./pages/RoadmapPage"));
 const TimeTrackingPage = lazy(() => import("./pages/TimeTrackingPage"));
 const WorkPage = lazy(() => import("./pages/WorkPage"));
 const GoalsPage = lazy(() => import("./pages/GoalsPage"));
@@ -101,7 +102,7 @@ function AuthenticatedApp({
   user: User;
   onLogout: () => void;
 }) {
-  const { isEnabled } = useModules();
+  const { isEnabled, loading: modulesLoading } = useModules();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -125,6 +126,7 @@ function AuthenticatedApp({
   const [showQuickAddFab] = useShowQuickAddFab();
   const kanbanOn = isEnabled("kanban");
   const ganttOn = isEnabled("gantt");
+  const roadmapOn = isEnabled("roadmap");
   const timeOn = isEnabled("time");
   const goalsOn = isEnabled("goals");
   const remindersOn = isEnabled("reminders");
@@ -477,6 +479,12 @@ function AuthenticatedApp({
                   enabled: ganttOn,
                 },
                 {
+                  id: "roadmap",
+                  to: "/roadmap",
+                  label: "Roadmap",
+                  enabled: roadmapOn,
+                },
+                {
                   id: "time",
                   to: "/work",
                   label: "Work",
@@ -718,6 +726,16 @@ function AuthenticatedApp({
               path="/gantt"
               element={
                 ganttOn ? <GanttPage /> : <Navigate to={homePath} replace />
+              }
+            />
+            <Route
+              path="/roadmap/:id?"
+              element={
+                roadmapOn ? (
+                  <RoadmapPage />
+                ) : modulesLoading ? null : ( // a reload keeps the open roadmap
+                  <Navigate to={homePath} replace />
+                )
               }
             />
             <Route

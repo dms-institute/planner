@@ -5,3 +5,4 @@ export * from "./helpSearch";
 export * from "./work";
 export * from "./canvas";
 export * from "./learn";
+export * from "./roadmap";

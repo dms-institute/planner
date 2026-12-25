@@ -80,6 +80,7 @@ const MODULE_LINKS: { id: ToggleableModuleId; to: string; label: string }[] = [
   { id: "projects", to: "/projects", label: "Projects" },
   { id: "kanban", to: "/kanban", label: "Kanban" },
   { id: "gantt", to: "/gantt", label: "Gantt" },
+  { id: "roadmap", to: "/roadmap", label: "Roadmap" },
   { id: "time", to: "/time", label: "Time" },
   { id: "goals", to: "/goals", label: "Goals" },
   { id: "analytics", to: "/analytics", label: "Analytics" },

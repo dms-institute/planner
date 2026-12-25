@@ -1025,6 +1025,28 @@ export const HELP_ARTICLES: HelpArticle[] = [
       "Dependencies never cycle-check in this UI — avoid circular links.",
     ],
   },
+  {
+    id: "roadmap",
+    title: "Roadmap",
+    summary:
+      "A long timeline of parallel projects. Time runs down, each column is a project, and each block covers the days it takes.",
+    category: "Work & Time",
+    keywords:
+      "roadmap timeline columns projects parallel stages steps blocks milestones years months public view import export csv json",
+    steps: [
+      "Turn it on in Settings → Modules → Roadmap, then press New roadmap.",
+      "Double-click an empty place, or press Add, to add a block. Drag it to move it, or drag its top or bottom to change when it starts or ends.",
+      "Set a block to move with a step. Dragging the step, or a whole stage, moves those blocks too.",
+      "Link a block to a task to share its status and dates, or make a new task from the block.",
+      "View changes the zoom and hides columns or stages. Ctrl+F finds text.",
+      "Mark a column or block private, then use Public view to check what is left. Nothing is published.",
+      "⋯ has older versions, downloads (JSON or CSV), duplicate and delete.",
+    ],
+    notes: [
+      "Changes save on their own. If the same thing was changed on two devices, you choose which version to keep.",
+      "In guest mode, roadmaps stay in this browser. Download them to keep a copy.",
+    ],
+  },
   // ── Work & Analytics ─────────────────────────────────────────────
   {
     id: "work-mode",
@@ -1191,9 +1213,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary:
       "Tasks, Calendar, Planner, and Work are always on. Projects + Notes are toggleable core (default on). Others are optional (default off) and lazy-load only when enabled.",
     category: "Modules & Settings",
-    keywords: "modules toggle optional core projects notes kanban gantt time goals areas multiple reminders analytics collaboration ai scheduling knowledge graph flashcards aac enable disable lazy nav",
+    keywords: "modules toggle optional core projects notes kanban gantt roadmap time goals areas multiple reminders analytics collaboration ai scheduling knowledge graph flashcards aac enable disable lazy nav",
     steps: [
-      "Open Settings → Modules. Core toggleables: Projects, Notes. Optionals (all default off): Kanban, Gantt, Time, Goals, Life areas, Multiple task reminders, Reminders, Analytics, Collaboration, AI Scheduling, Knowledge Graph, Flashcards, Words/AAC.",
+      "Open Settings → Modules. Core toggleables: Projects, Notes. Optionals (all default off): Kanban, Gantt, Roadmap, Time, Goals, Life areas, Multiple task reminders, Reminders, Analytics, Collaboration, AI Scheduling, Knowledge Graph, Flashcards, Words/AAC.",
       "Toggle: updateSettings({enabledModules:{id:enabled}}) via api.settings.update. Disabled modules vanish from nav and are not fetched/lazy-loaded.",
       "Knowledge Graph requires Notes; Words/AAC and Flashcards work standalone.",
       "Open section shows quick links to enabled module surfaces (e.g. /kanban when Kanban on).",

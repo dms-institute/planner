@@ -498,6 +498,103 @@ export const MCP_TOOLS: McpToolDef[] = [
       openWorldHint: false,
     },
   },
+  {
+    name: "list_roadmaps",
+    description:
+      "List the user's roadmaps (long-range plans with time running down and parallel projects as columns).",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "get_roadmap",
+    description:
+      "Read a roadmap: its columns (projects), stages and blocks. Dates are YYYY-MM-DD and lastDay is included. Blocks in the \"steps\" column are steps; other blocks can name the step they move with. Use publicOnly before sharing or publishing: it leaves out everything marked private, all notes and all Planner ids.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        publicOnly: { type: "boolean" },
+      },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "create_roadmap",
+    description:
+      "Create an empty roadmap with a steps column and one project column. Fill it with edit_roadmap.",
+    inputSchema: {
+      type: "object",
+      properties: { name: { type: "string" } },
+      required: ["name"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, openWorldHint: false },
+  },
+  {
+    name: "edit_roadmap",
+    description:
+      "Add, change or remove roadmap columns, stages and blocks. Entries with an existing id change it (only the fields given; null clears one), entries without an id are added, and remove: true deletes. New blocks need column, start and lastDay. Pass the version from get_roadmap to be told if the user changed it since. Dates of linked tasks are not changed.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        version: { type: "number" },
+        columns: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              title: { type: "string" },
+              private: { type: "boolean" },
+              projectId: { type: ["string", "null"], description: "Planner project" },
+              remove: { type: "boolean", description: "Also removes its blocks" },
+            },
+          },
+        },
+        stages: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              title: { type: "string" },
+              remove: { type: "boolean" },
+            },
+          },
+        },
+        blocks: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              column: { type: "string", description: "Column id" },
+              text: { type: "string", description: "The first line is the title" },
+              start: { type: "string", description: "First day, YYYY-MM-DD" },
+              lastDay: { type: "string", description: "Last day (included), YYYY-MM-DD" },
+              stage: { type: ["string", "null"], description: "Stage id, for steps" },
+              step: { type: ["string", "null"], description: "Step id this block moves with" },
+              color: {
+                type: ["string", "null"],
+                enum: ["blue", "gray", "heading", "green", "yellow", "red", null],
+              },
+              status: { type: ["string", "null"], enum: ["doing", "done", "stuck", null] },
+              note: { type: ["string", "null"], description: "Private note" },
+              private: { type: "boolean" },
+              taskId: { type: ["string", "null"], description: "Planner task to link" },
+              remove: { type: "boolean" },
+            },
+          },
+        },
+      },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, openWorldHint: false },
+  },
 ];
 
 export const MCP_PROMPTS = [
