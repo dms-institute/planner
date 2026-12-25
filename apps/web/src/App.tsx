@@ -968,6 +968,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (location.pathname === "/auth/callback") {
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     async function boot() {
       const uid = getUserId();
