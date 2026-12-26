@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { api, setUserId } from "../api/client";
+import { setUserId } from "../api/client";
 import { enterCloudSession } from "../api/session";
 
 /**
@@ -19,8 +19,11 @@ export default function AuthCallbackPage() {
       return;
     }
     let cancelled = false;
-    api
-      .me()
+    fetch("/auth/me", { credentials: "include", cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.json() as Promise<{ id: string }>;
+      })
       .then((me) => {
         if (cancelled) return;
         enterCloudSession(me.id);
