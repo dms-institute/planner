@@ -203,7 +203,7 @@ html[data-compact="1"] .tablet-shell .main > .roadmap {
   top: 0;
   z-index: 3;
   display: flex;
-  height: 34px;
+  min-height: 34px;
   box-sizing: border-box;
   border-bottom: 1px solid var(--rm-grid-strong);
   background: var(--rm-axis);
@@ -219,7 +219,9 @@ html[data-compact="1"] .tablet-shell .main > .roadmap {
   left: 0;
   z-index: 2;
   width: var(--rm-axis-w);
-  padding: 8px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
   background: var(--rm-axis);
   color: var(--rm-dim);
   font-size: 0.75rem;
@@ -238,7 +240,7 @@ html[data-compact="1"] .tablet-shell .main > .roadmap {
 .rm-col button {
   flex: 0 1 auto;
   min-width: 0;
-  height: 100%;
+  align-self: stretch;
   padding: 0 10px;
   border: 0;
   background: none;
@@ -285,7 +287,7 @@ html[data-compact="1"] .tablet-shell .main > .roadmap {
   display: none;
 }
 .rm-fit .rm-col button {
-  padding: 0 6px;
+  padding: 3px 6px;
   font-size: 0.8rem;
   line-height: 14px;
   white-space: normal;

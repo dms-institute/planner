@@ -105,7 +105,6 @@ const MIN_PX = 0.3;
 const MAX_PX = 1200;
 /** Browsers stop laying out elements much taller than this. */
 const MAX_HEIGHT = 15_000_000;
-const HEAD = 34;
 
 /** Colours come from CSS (--rm-*), so every Planner theme works. */
 const INKS = [
@@ -173,6 +172,8 @@ export function createRoadmapTimeline(
   let origin = 0;
   let until = 0;
   let axisW = 112;
+  /** Height of the headings, which grows when a long one wraps. */
+  let headH = 34;
   let placed = new Map<string, Placed>();
   let columns: ColumnBox[] = [];
   let stageBars: StageBar[] = [];
@@ -364,6 +365,8 @@ export function createRoadmapTimeline(
       x0 += w;
     }
     drawHeadings(stageW);
+    headH = head.offsetHeight || headH;
+    canvas.style.top = `${headH}px`;
     plot.style.width = `${x0 + (fitWidth ? 0 : 40)}px`;
     plot.style.height = `${yOf(until)}px`;
     host.view(currentView());
@@ -644,7 +647,7 @@ export function createRoadmapTimeline(
   function render() {
     frame = 0;
     const W = scroller.clientWidth;
-    const V = scroller.clientHeight - HEAD;
+    const V = scroller.clientHeight - headH;
     const k = window.devicePixelRatio || 1;
     if (W <= 0 || V <= 0) return;
     if (canvas.width !== Math.round(W * k) || canvas.height !== Math.round(V * k)) {
@@ -928,8 +931,8 @@ export function createRoadmapTimeline(
     const y = clientY - r.top;
     return {
       x: x - axisW + scroller.scrollLeft,
-      y: y - HEAD + scroller.scrollTop,
-      inside: x >= axisW && y >= HEAD && x < scroller.clientWidth && y < scroller.clientHeight,
+      y: y - headH + scroller.scrollTop,
+      inside: x >= axisW && y >= headH && x < scroller.clientWidth && y < scroller.clientHeight,
     };
   }
   function hitAt(clientX: number, clientY: number): Hit | null {
@@ -990,7 +993,7 @@ export function createRoadmapTimeline(
       return lo < at === size <= room ? lo - 12 : hi - room + 12;
     };
     const t = yOf(p.block.start);
-    scroller.scrollTop = near(t, t + heightOf(p.block), scroller.scrollTop, scroller.clientHeight - HEAD);
+    scroller.scrollTop = near(t, t + heightOf(p.block), scroller.scrollTop, scroller.clientHeight - headH);
     if (!fitWidth) {
       scroller.scrollLeft = near(
         p.barX, p.barX + p.barW, scroller.scrollLeft, scroller.clientWidth - axisW,
@@ -1003,16 +1006,16 @@ export function createRoadmapTimeline(
     const r = scroller.getBoundingClientRect();
     const one = selected.size === 1 ? byId.get([...selected][0]!) : undefined;
     let offset = clientY === undefined ? r.height / 2 : clientY - r.top;
-    let time = hourAt(scroller.scrollTop + offset - HEAD);
+    let time = hourAt(scroller.scrollTop + offset - headH);
     if (clientY === undefined && one) {
-      const y = yOf(one.start) - scroller.scrollTop + HEAD;
+      const y = yOf(one.start) - scroller.scrollTop + headH;
       time = one.start;
-      offset = y > HEAD && y < r.height ? y : 120;
+      offset = y > headH && y < r.height ? y : 120;
     }
     fitHeight = false;
     px = limitPx(to);
     layout();
-    scroller.scrollTop = yOf(time) - offset + HEAD;
+    scroller.scrollTop = yOf(time) - offset + headH;
     storeView();
   }
 
@@ -1022,7 +1025,7 @@ export function createRoadmapTimeline(
     if (!shown.length) return layout();
     const a = Math.min(...shown.map((b) => b.start));
     const b = Math.max(...shown.map((x) => x.end));
-    px = limitPx(((scroller.clientHeight - HEAD - 14) / (b - a)) * DAY);
+    px = limitPx(((scroller.clientHeight - headH - 14) / (b - a)) * DAY);
     fitHeight = true;
     layout();
     scroller.scrollTop = yOf(a) - 6;
@@ -1204,7 +1207,7 @@ export function createRoadmapTimeline(
       v < lo + 36 ? -Math.min(16, (lo + 36 - v) / 2)
       : v > hi - 36 ? Math.min(16, (v - hi + 36) / 2)
       : 0;
-    let down = push(d.y, r.top + HEAD, r.bottom);
+    let down = push(d.y, r.top + headH, r.bottom);
     let right = d.mode === "move" && !d.stage ? push(d.x, r.left + 60, r.right) : 0;
     if (down * (d.y - d.fromY) <= 0) down = 0;
     if (right * (d.x - d.fromX) <= 0 || Math.abs(d.x - d.fromX) < 40) right = 0;
@@ -1484,6 +1487,7 @@ export function createRoadmapTimeline(
     else layout();
   });
   sizes.observe(scroller);
+  sizes.observe(head);
   const themes = new MutationObserver(readTheme);
   themes.observe(document.documentElement, { attributeFilter: ["data-theme", "style", "class"] });
   const clock = window.setInterval(paint, 60_000);
@@ -1563,7 +1567,7 @@ export function createRoadmapTimeline(
       if (fitWidth) placeLabels();
       const r = scroller.getBoundingClientRect();
       const X = r.left + axisW - scroller.scrollLeft;
-      const Y = r.top + HEAD - scroller.scrollTop;
+      const Y = r.top + headH - scroller.scrollTop;
       return {
         view: currentView(),
         blocks: [...placed.values()].map((p) => ({
